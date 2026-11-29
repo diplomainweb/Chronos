@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos48 — Daily Discipline & AI Lifestyle Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <div>
+                <h1>Chronos48</h1>
+                <span id="liveClock">Loading time...</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span id="syncStatus" class="badge badge-sync"><i class="fa-solid fa-database"></i> Synced</span>
+            <input type="date" id="datePicker" class="date-input">
+            <button id="simulateBtn" class="btn btn-outline" title="Advance simulated time by 30m">
+                <i class="fa-solid fa-forward-step"></i> Simulate +30m
+            </button>
+            <button id="previewReportBtn" class="btn btn-primary">
+                <i class="fa-solid fa-chart-pie"></i> 10:45 PM Report
+            </button>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="trackerTab"><i class="fa-solid fa-list-check"></i> Daily 48 Sessions</button>
+        <button class="tab-btn" data-tab="archiveTab"><i class="fa-solid fa-box-archive"></i> History & Reports</button>
+        <button class="tab-btn" data-tab="backendTab"><i class="fa-solid fa-code"></i> WhatsApp & API Info</button>
+    </nav>
+
+    <main class="container">
+        <!-- TAB 1: DAILY TRACKER -->
+        <section id="trackerTab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Completed Sessions</span>
+                    <h2 id="statCompleted">0 / 38</h2>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Missed / Incomplete</span>
+                    <h2 id="statMissed" class="text-danger">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Discipline Score</span>
+                    <h2 id="statScore" class="text-success">0%</h2>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Daily Screen Time (Mins)</span>
+                    <input type="number" id="screenTimeInput" min="0" max="1440" placeholder="e.g. 90">
+                </div>
+            </div>
+
+            <!-- Controls Panel: Prayers, Meals & Free Slot -->
+            <div class="controls-panel">
+                <div class="control-box">
+                    <h3><i class="fa-solid fa-mosque"></i> 5 Daily Prayers (15m Break)</h3>
+                    <div class="time-grid">
+                        <label>Fajr <input type="time" class="prayer-time" data-name="Fajr" value="05:15"></label>
+                        <label>Dhuhr <input type="time" class="prayer-time" data-name="Dhuhr" value="13:15"></label>
+                        <label>Asr <input type="time" class="prayer-time" data-name="Asr" value="16:30"></label>
+                        <label>Maghrib <input type="time" class="prayer-time" data-name="Maghrib" value="18:00"></label>
+                        <label>Isha <input type="time" class="prayer-time" data-name="Isha" value="20:00"></label>
+                    </div>
+                </div>
+
+                <div class="control-box">
+                    <h3><i class="fa-solid fa-utensils"></i> 3 Daily Meals (15m Break)</h3>
+                    <div class="time-grid">
+                        <label>Breakfast <input type="time" class="meal-time" data-name="Breakfast" value="09:00"></label>
+                        <label>Lunch <input type="time" class="meal-time" data-name="Lunch" value="14:30"></label>
+                        <label>Dinner <input type="time" class="meal-time" data-name="Dinner" value="21:00"></label>
+                    </div>
+                </div>
+
+                <div class="control-box">
+                    <h3><i class="fa-solid fa-star"></i> Personal Free Slot (30m)</h3>
+                    <select id="freeSlotSelect">
+                        <option value="-1">-- Select One 30m Free Session --</option>
+                    </select>
+                    <small class="hint">Pick any non-sleep slot as your personal free choice time.</small>
+                </div>
+            </div>
+
+            <!-- 48 Sessions Grid -->
+            <div class="sessions-header">
+                <h2>48 Daily Sessions (30-Minute Blocks)</h2>
+                <button id="resetDefaultBtn" class="btn btn-sm btn-outline">Reset Default Routine</button>
+            </div>
+            <div id="sessionsGrid" class="sessions-grid"></div>
+        </section>
+
+        <!-- TAB 2: HISTORY & REPORTS -->
+        <section id="archiveTab" class="tab-content">
+            <div class="report-controls">
+                <div>
+                    <h2>Saved Logs & Multi-Period Reports</h2>
+                    <p>Generate Daily, Weekly (7 Days), or Monthly (30 Days) AI Mentor Reports.</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="openReportModal('daily')">Daily Report</button>
+                    <button class="btn btn-outline" onclick="openReportModal('weekly')">Weekly Report</button>
+                    <button class="btn btn-outline" onclick="openReportModal('monthly')">Monthly Report</button>
+                    <button class="btn btn-outline" id="exportJsonBtn"><i class="fa-solid fa-download"></i> Export JSON</button>
+                </div>
+            </div>
+            <div id="archiveList" class="archive-list"></div>
+        </section>
+
+        <!-- TAB 3: WHATSAPP & BACKEND INFO -->
+        <section id="backendTab" class="tab-content">
+            <div class="info-card">
+                <h2><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Automated Delivery (+8801577011896)</h2>
+                <p>Every Daily (10:45 PM), Weekly, and Monthly report includes a one-click <strong>Send to WhatsApp</strong> button pre-addressed to <strong>01577011896 (+8801577011896)</strong>.</p>
+                <p>For unattended server-side cron delivery at 10:45 PM, connect your Meta WhatsApp Cloud API token or Twilio webhook to <code>api.php</code>.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- REPORT & AI COACH MODAL -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="reportModalTitle">Daily Performance Report</h2>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div id="reportBody" class="report-body"></div>
+            <div class="modal-footer">
+                <a id="whatsappSendBtn" href="#" target="_blank" class="btn btn-whatsapp">
+                    <i class="fa-brands fa-whatsapp"></i> Send Report to 01577011896
+                </a>
+                <button id="copyReportBtn" class="btn btn-outline"><i class="fa-solid fa-copy"></i> Copy Text</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
